@@ -748,7 +748,7 @@ class PapyrusInvoiceLine(sequence_ordered(), ModelSQL, ModelView):
             return
         digits = InvoiceLine.unit_price.digits[1]
         exp = Decimal(str(10.0 ** -digits))
-        invoice_line = InvoiceLine()
+        invoice_line = InvoiceLine(type='line')
         invoice_line.invoice = invoice
         invoice_line.sequence = getattr(self, 'sequence', None)
         invoice_line.product = product
