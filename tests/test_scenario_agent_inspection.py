@@ -110,10 +110,10 @@ class TestAgentInspection(unittest.TestCase):
             self.assertEqual(document.get_record().id, purchase.id)
 
             Agent = pool.get('nantic.agent')
-            self.assertNotIn('papyrus_multicompany', Agent._fields)
             agent = Agent(name='Papyrus Agent', owner=config.user,
                 company=company.id, mission='Processa el document Papyrus.')
             agent.save()
+            self.assertFalse(agent.papyrus_multicompany)
             data = b'%PDF-1.4\nDocument adjunt de prova.\n%%EOF'
             with transaction.set_context(current_model='papyrus.document',
                     current_record=document.id), patch.object(
