@@ -113,6 +113,7 @@ class TestAgentInspection(unittest.TestCase):
             agent = Agent(name='Papyrus Agent', owner=config.user,
                 company=company.id, mission='Processa el document Papyrus.')
             agent.save()
+            self.assertFalse(agent.papyrus_multicompany)
             with transaction.set_context(current_model='papyrus.document',
                     current_record=document.id):
                 for origin in ('invocation', 'trigger'):
