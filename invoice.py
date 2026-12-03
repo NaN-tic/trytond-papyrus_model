@@ -333,25 +333,32 @@ class Document(metaclass=PoolMeta):
 
         lines = getattr(invoice, 'papyrus_lines', None)
 
+        items = data.get('line_items', [])
+        group_by_tax = invoice.party.papyrus_group_lines_by_tax
+        groups = {}
+        for sequence, item in enumerate(items, 1):
+            key = sequence
+            if group_by_tax:
+                rate = item.get('tax_rate')
+                key = str(rate) if rate is not None else ''
+            groups.setdefault(key, []).append(sequence)
+        quantities = {seqs[0]: [items[i - 1]['quantity'] for i in seqs]
+            for seqs in groups.values()}
+
         if lines:
             PapyrusInvoiceLine.find_product(invoice.party, lines)
         else:
             lines = []
-            for sequence, item in enumerate(data.get('line_items', []), 1):
+            for sequence, item in enumerate(items, 1):
                 line = PapyrusInvoiceLine.build(item, currency=invoice.currency)
                 line.sequence = sequence
                 lines.append(line)
             PapyrusInvoiceLine.find_product(invoice.party, lines)
-            if invoice.party.papyrus_group_lines_by_tax:
-                grouped = {}
-                for line in lines:
-                    key = getattr(line, 'taxes', None) or ''
-                    if key not in grouped:
-                        grouped[key] = [line]
-                        continue
-                    grouped[key].append(line)
+            if group_by_tax:
+                original_lines = lines
                 lines = []
-                for tax, tax_lines in grouped.items():
+                for tax, sequences in groups.items():
+                    tax_lines = [original_lines[i - 1] for i in sequences]
                     if len(tax_lines) == 1:
                         lines.append(tax_lines[0])
                         continue
@@ -387,8 +394,27 @@ class Document(metaclass=PoolMeta):
                     lines.append(line)
             invoice.papyrus_lines = lines
 
-        PapyrusInvoiceLine.find_invoice_line(
-            invoice.party, lines, data, invoice=invoice)
+        def accepted(line):
+            product = getattr(line, 'product', None)
+            if not product and getattr(line, 'invoice_line', None):
+                product = line.invoice_line.product
+            return not product or PapyrusInvoiceLine.accept_invoice_product(
+                product, quantities.get(getattr(line, 'sequence', None),
+                    [getattr(line, 'quantity', None)]))
+
+        eligible = [line for line in lines if accepted(line)]
+        if eligible:
+            PapyrusInvoiceLine.find_invoice_line(
+                invoice.party, eligible, data, invoice=invoice)
+        rejected = []
+        for line in lines:
+            if not accepted(line):
+                line.product = line.invoice_line = None
+                if line.id is not None and line.id >= 0:
+                    rejected.append(line)
+        if rejected:
+            PapyrusInvoiceLine.write(rejected, {
+                'product': None, 'invoice_line': None})
         invoice.create_invoice_lines_from_papyrus_lines()
         invoice.save()
 
@@ -748,7 +774,7 @@ class PapyrusInvoiceLine(sequence_ordered(), ModelSQL, ModelView):
             return
         digits = InvoiceLine.unit_price.digits[1]
         exp = Decimal(str(10.0 ** -digits))
-        invoice_line = InvoiceLine()
+        invoice_line = InvoiceLine(type='line')
         invoice_line.invoice = invoice
         invoice_line.sequence = getattr(self, 'sequence', None)
         invoice_line.product = product
@@ -1042,6 +1068,11 @@ class PapyrusInvoiceLine(sequence_ordered(), ModelSQL, ModelView):
 
         tools.find_product_by_normalized_code(cls, party, lines,
             'purchase.product_supplier', 'invoice.party')
+
+    @classmethod
+    def accept_invoice_product(cls, product, quantities):
+        """Check a proposed product against the original PDF quantities."""
+        return True
 
     @classmethod
     def find_invoice_line(cls, party, lines, data, invoice=None):
