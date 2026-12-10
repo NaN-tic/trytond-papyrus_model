@@ -106,8 +106,8 @@ class Conversation(metaclass=PoolMeta):
         agent = self.get_active_agent()
         if not agent or not agent.papyrus_multicompany:
             return context
-        reference = self.get_source_record_reference()
-        if not reference or reference[0] != 'papyrus.document':
+        source = self.source_record
+        if not source or source.__name__ != 'papyrus.document':
             return context
         for message in self.messages:
             metadata = message.metadata or {}
@@ -117,5 +117,5 @@ class Conversation(metaclass=PoolMeta):
         else:
             company_ids = None
         context.update(get_papyrus_company_context(
-            reference[1], agent, company_ids))
+            source.id, agent, company_ids))
         return context
