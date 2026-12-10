@@ -126,8 +126,7 @@ class TestAgentInspection(unittest.TestCase):
                     self.assertEqual(attachments[0].data, data)
                     self.assertEqual(attachments[0].description,
                         LLM_CONTENT_ATTACHMENT_DESCRIPTION)
-                    self.assertEqual(conversation.get_source_record_reference(),
-                        ('papyrus.document', document.id))
+                    self.assertEqual(conversation.source_record, document)
                     content, _, _, error = UserContext.execute(conversation)
                     self.assertFalse(error)
                     self.assertIn('Active model: papyrus.document', content)
