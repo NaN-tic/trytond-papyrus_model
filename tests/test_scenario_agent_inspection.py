@@ -114,6 +114,7 @@ class TestAgentInspection(unittest.TestCase):
                 company=company.id, mission='Processa el document Papyrus.')
             agent.save()
             self.assertFalse(agent.papyrus_multicompany)
+            self.assertIsNone(document.last_conversation)
             with transaction.set_context(current_model='papyrus.document',
                     current_record=document.id):
                 for origin in ('invocation', 'trigger'):
@@ -133,12 +134,22 @@ class TestAgentInspection(unittest.TestCase):
                     self.assertIn('Active model: papyrus.document', content)
                     self.assertIn('Active record: '
                         + format_tag(document, conversation=conversation), content)
+                    action = Document.open_last_conversation([Document(document.id)])
+                    self.assertEqual(action['type'], 'nantic.action.open_conversation')
+                    self.assertEqual(action['identifier'], conversation.identifier)
+                latest = conversation
+                other = pool.get('res.user')(login='other', name='Other')
+                other.save()
+                with transaction.set_user(other.id):
+                    self.assertIsNone(Document(document.id).last_conversation)
             with transaction.set_context(current_model='party.party',
                     current_record=supplier.id):
                 conversation = agent.create_conversation(
                     'Processa el tercer', datetime.datetime.now())
                 self.assertFalse(any(message.attachments
                     for message in conversation.messages))
+            self.assertEqual(Document(document.id).last_conversation, latest)
+            self.assertEqual(Document(document.id).state, 'inspected')
             other_company = pool.get('company.company')(
                 party=supplier.id,
                 currency=pool.get('company.company')(company.id).currency.id)

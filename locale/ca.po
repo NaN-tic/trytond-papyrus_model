@@ -61,6 +61,10 @@ msgctxt "field:papyrus.document,invoice:"
 msgid "Account Invoice"
 msgstr "Factura"
 
+msgctxt "field:papyrus.document,last_conversation:"
+msgid "Last Conversation"
+msgstr "Última conversa"
+
 msgctxt "field:papyrus.document,model_type:"
 msgid "Model Type"
 msgstr "Tipus de model"
@@ -547,6 +551,10 @@ msgstr "Crea línies"
 msgctxt "model:ir.model.button,string:document_mark_inspected_button"
 msgid "Mark Inspected"
 msgstr "Marca com a inspeccionat"
+
+msgctxt "model:ir.model.button,string:document_open_last_conversation_button"
+msgid "Open Last Conversation"
+msgstr "Obre l’última conversa"
 
 msgctxt "model:ir.model.button,string:purchase_create_lines_button"
 msgid "Create Lines"

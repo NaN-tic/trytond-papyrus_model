@@ -1,8 +1,9 @@
 from trytond.i18n import gettext
-from trytond.model import fields
+from trytond.model import ModelView, fields
 from trytond.model.modelstorage import AccessError
 from trytond.pool import Pool, PoolMeta
-from trytond.transaction import Transaction
+from trytond.pyson import Eval
+from trytond.transaction import Transaction, check_access
 
 
 def get_papyrus_company_context(document_id, agent, company_ids=None):
@@ -38,6 +39,64 @@ def get_papyrus_company_context(document_id, agent, company_ids=None):
             warehouse = User(agent.owner.id).get_company_warehouse(company_id)
             context['warehouse'] = warehouse.id if warehouse else None
     return context
+
+
+class Document(metaclass=PoolMeta):
+    __name__ = 'papyrus.document'
+
+    last_conversation = fields.Function(fields.Many2One(
+            'nantic.chat.conversation', 'Last Conversation'),
+        'get_last_conversation')
+
+    @classmethod
+    def __setup__(cls):
+        super().__setup__()
+        cls._buttons.update({
+                'open_last_conversation': {
+                    'icon': 'tryton-open',
+                    'invisible': ~Eval('last_conversation'),
+                    'depends': ['last_conversation'],
+                    },
+                })
+
+    @classmethod
+    @check_access
+    def get_last_conversation(cls, documents, name):
+        Conversation = Pool().get('nantic.chat.conversation')
+        result = dict.fromkeys(d.id for d in documents)
+        pending = set(result)
+        # Read the invocation context, not events: an inspection may be
+        # read-only, and a later message may refer to a different document.
+        conversations = Conversation.search([
+                ('create_uid', '=', Transaction().user),
+                ('creation_origin', 'in', ['invocation', 'trigger']),
+                ('messages', 'where', [
+                        ('type', '=', 'developer'),
+                        ('metadata.current_model', '=', cls.__name__),
+                        ['OR',
+                            ('metadata.current_record', 'in', list(result)),
+                            [('metadata.current_record', '=', None),
+                                ('metadata.selected_records', 'in',
+                                    [[i] for i in result])]],
+                        ]),
+                ], order=[('create_date', 'DESC'), ('id', 'DESC')])
+        for conversation in conversations:
+            source = conversation.get_source_record_reference()
+            if source and source[0] == cls.__name__ and source[1] in pending:
+                result[source[1]] = conversation.id
+                pending.remove(source[1])
+                if not pending:
+                    break
+        return result
+
+    @classmethod
+    @ModelView.button
+    @check_access
+    def open_last_conversation(cls, documents):
+        Conversation = Pool().get('nantic.chat.conversation')
+        document, = documents
+        if conversation := document.last_conversation:
+            return Conversation.open([conversation])
 
 
 class Agent(metaclass=PoolMeta):

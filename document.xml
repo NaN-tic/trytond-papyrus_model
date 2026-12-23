@@ -39,4 +39,20 @@
             <field name="rule_group" ref="papyrus.rule_group_papyrus_document"/>
         </record>
     </data>
+    <data depends="nantic_connection">
+        <record model="ir.ui.view" id="agent_document_view_form">
+            <field name="model">papyrus.document</field>
+            <field name="inherit" ref="papyrus.papyrus_document_view_form"/>
+            <field name="name">agent_document_form</field>
+        </record>
+        <record model="ir.model.button" id="document_open_last_conversation_button">
+            <field name="name">open_last_conversation</field>
+            <field name="string">Open Last Conversation</field>
+            <field name="model">papyrus.document</field>
+        </record>
+        <record model="ir.model.button-res.group" id="document_open_last_conversation_button_group_papyrus">
+            <field name="button" ref="document_open_last_conversation_button"/>
+            <field name="group" ref="papyrus.group_papyrus"/>
+        </record>
+    </data>
 </tryton>
