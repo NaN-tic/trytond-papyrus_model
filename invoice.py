@@ -36,9 +36,9 @@ class Document(metaclass=PoolMeta):
     __name__ = 'papyrus.document'
     invoice = fields.One2Many('account.invoice', 'document', "Account Invoice",
         size=1, add_remove=[('document', '=', None)],
+        domain=[('type', '=', 'in')],
         context={
-            'type': 'in',
-            'default_type': 'in',
+            'papyrus_invoice_type': 'in',
             'company': Eval('document_company', -1),
         }, states={
             'invisible': (Eval('model_type') != 'invoice'),
@@ -515,6 +515,16 @@ class Invoice(metaclass=PoolMeta):
                     'depends': ['papyrus_lines'],
                     },
                 })
+
+    @classmethod
+    def default_get(cls, fields_names=None, with_rec_name=True,
+            with_default=True):
+        defaults = super().default_get(fields_names, with_rec_name, with_default)
+        invoice_type = Transaction().context.get('papyrus_invoice_type')
+        if (with_default and invoice_type
+                and (fields_names is None or 'type' in fields_names)):
+            defaults['type'] = invoice_type
+        return defaults
 
     def create_invoice_lines_from_papyrus_lines(self):
         pool = Pool()
