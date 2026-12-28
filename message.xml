@@ -45,6 +45,15 @@
         <record model="ir.message" id="msg_invoice_line_not_found">
             <field name="text">No invoice line candidate was found for "%(line)s" in invoice "%(invoice)s".</field>
         </record>
+        <record model="ir.message" id="msg_invalid_assignment">
+            <field name="text">The selected lines are no longer available for this draft invoice. Refresh the selection.</field>
+        </record>
+        <record model="ir.message" id="msg_no_product_match">
+            <field name="text">No matching products were found in the selected lines.</field>
+        </record>
+        <record model="ir.message" id="msg_assignment_amount">
+            <field name="text">Group amounts: Papyrus %(papyrus)s, invoice %(invoice)s.</field>
+        </record>
         <record model="ir.message" id="msg_invoice_line_missing_product">
             <field name="text">No product is assigned to "%(line)s" in invoice "%(invoice)s", so no invoice line can be matched.</field>
         </record>

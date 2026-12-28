@@ -1,0 +1,13 @@
+<form>
+    <label name="invoice"/>
+    <field name="invoice"/>
+    <newline/>
+    <label name="papyrus_amount"/>
+    <field name="papyrus_amount"/>
+    <label name="invoice_amount"/>
+    <field name="invoice_amount"/>
+    <separator name="papyrus_lines" colspan="4"/>
+    <field name="papyrus_lines" colspan="4"/>
+    <separator name="invoice_lines" colspan="4"/>
+    <field name="invoice_lines" colspan="4"/>
+</form>

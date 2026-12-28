@@ -9,7 +9,7 @@ from trytond.pool import PoolMeta, Pool
 from trytond.model import fields, ModelSQL, ModelView, sequence_ordered
 from trytond.wizard import Wizard, StateAction
 from trytond.pyson import PYSONEncoder, Eval, Bool, If
-from trytond.exceptions import UserWarning
+from trytond.exceptions import UserError, UserWarning
 from trytond.i18n import gettext
 from trytond.transaction import Transaction
 from trytond.modules.product import price_digits
@@ -408,13 +408,13 @@ class Document(metaclass=PoolMeta):
                 invoice.party, eligible, data, invoice=invoice)
         rejected = []
         for line in lines:
-            if not accepted(line):
+            if not getattr(line, 'group', None) and not accepted(line):
                 line.product = line.invoice_line = None
                 if line.id is not None and line.id >= 0:
                     rejected.append(line)
         if rejected:
             PapyrusInvoiceLine.write(rejected, {
-                'product': None, 'invoice_line': None})
+                'product': None})
         invoice.create_invoice_lines_from_papyrus_lines()
         invoice.save()
 
@@ -510,9 +510,14 @@ class Invoice(metaclass=PoolMeta):
         super().__setup__()
         cls._check_modify_exclude.add('document')
         cls._buttons.update({
+                'assign_lines': {
+                    'invisible': ~Bool(Eval('papyrus_lines'))
+                    | (Eval('state') != 'draft'),
+                    },
                 'create_lines': {
-                    'invisible': ~Bool(Eval('papyrus_lines')),
-                    'depends': ['papyrus_lines'],
+                    'invisible': ~Bool(Eval('papyrus_lines'))
+                    | (Eval('state') != 'draft'),
+                    'depends': ['papyrus_lines', 'state'],
                     },
                 })
 
@@ -526,13 +531,20 @@ class Invoice(metaclass=PoolMeta):
             defaults['type'] = invoice_type
         return defaults
 
+    @classmethod
+    @ModelView.button_action('papyrus_model.act_assign_lines')
+    def assign_lines(cls, invoices):
+        pass
+
     def create_invoice_lines_from_papyrus_lines(self):
         pool = Pool()
         InvoiceLine = pool.get('account.invoice.line')
         PapyrusInvoiceLine = pool.get('papyrus.invoice.line')
+        Group = pool.get('papyrus.invoice.line.group')
 
         to_save = []
         to_update = []
+        processed = set()
         papyrus_lines = list(getattr(self, 'papyrus_lines', []))
         next_sequence = max((getattr(line, 'sequence', None) or 0
             for line in papyrus_lines), default=0) + 1
@@ -541,22 +553,35 @@ class Invoice(metaclass=PoolMeta):
                 papyrus_line.sequence = next_sequence
                 next_sequence += 1
                 to_save.append(papyrus_line)
-            invoice_line = getattr(papyrus_line, 'invoice_line', None)
-            if invoice_line:
-                changed = False
-                if not invoice_line.invoice:
-                    invoice_line.invoice = self
-                    changed = True
-                if invoice_line.sequence != papyrus_line.sequence:
-                    invoice_line.sequence = papyrus_line.sequence
-                    changed = True
-                if changed:
-                    to_update.append(invoice_line)
+            group = getattr(papyrus_line, 'group', None)
+            if group and group.invoice_lines:
+                if group in processed:
+                    continue
+                processed.add(group)
+                for target in group.invoice_lines:
+                    if (group.invoice != self or (target.invoice
+                                and target.invoice != self)
+                            or (not target.invoice and (
+                                    target.company != self.company
+                                    or target.party != self.party
+                                    or target.currency != self.currency
+                                    or target.invoice_type != self.type))):
+                        raise UserError(gettext(
+                                'papyrus_model.msg_invalid_assignment'))
+                    if not target.invoice:
+                        target.invoice = self
+                        to_update.append(target)
                 continue
-            invoice_line = papyrus_line.get_invoice_line()
+            invoice_line = getattr(papyrus_line, 'invoice_line', None)
+            if not invoice_line:
+                invoice_line = papyrus_line.get_invoice_line()
             if not invoice_line:
                 continue
-            papyrus_line.invoice_line = invoice_line
+            group, = Group.create([{'invoice': self.id}])
+            papyrus_line.group = group
+            invoice_line.papyrus_group = group
+            invoice_line.invoice = self
+            to_update.append(invoice_line)
             if papyrus_line not in to_save:
                 to_save.append(papyrus_line)
 
@@ -571,9 +596,10 @@ class Invoice(metaclass=PoolMeta):
     @ModelView.button
     def create_lines(cls, invoices):
         for invoice in invoices:
-            if not invoice.document:
+            if not invoice.document or invoice.state != 'draft':
                 continue
 
+            invoice.lock()
             invoice.create_invoice_lines_from_papyrus_lines()
             invoice.save()
 
@@ -581,8 +607,12 @@ class Invoice(metaclass=PoolMeta):
     def post(cls, invoices):
         Warning = Pool().get('res.user.warning')
         for invoice in invoices:
+            attached = {group for group in {
+                    line.group for line in invoice.papyrus_lines if line.group}
+                if group.invoice_lines and all(
+                    target.invoice == invoice for target in group.invoice_lines)}
             pending = [line for line in invoice.papyrus_lines
-                if not line.invoice_line]
+                if line.group not in attached]
             if pending:
                 key = 'papyrus_pending_invoice_lines.%s' % invoice.id
                 if Warning.check(key):
@@ -597,8 +627,9 @@ class Invoice(metaclass=PoolMeta):
             default = {}
         else:
             default = default.copy()
-        default.setdefault('document', None)
-        default.setdefault('papyrus_lines', None)
+        for field in ('document', 'papyrus_lines', 'papyrus_name',
+                'papyrus_untaxed_amount', 'papyrus_total_amount'):
+            default.setdefault(field, None)
         return super().copy(invoices, default=default)
 
     @classmethod
@@ -669,12 +700,12 @@ class PapyrusInvoiceLine(sequence_ordered(), ModelSQL, ModelView):
     amount_matches = fields.Function(fields.Boolean('Amount Matches'),
             'get_amount_matches')
     product = fields.Many2One('product.product', 'Product')
-    invoice_line = fields.Many2One('account.invoice.line', 'Invoice Line',
-        ondelete='SET NULL', domain=[
-            'OR',
-            ('invoice', '=', None),
-            ('invoice', '=', Eval('invoice', -1)),
-        ])
+    group = fields.Many2One('papyrus.invoice.line.group', 'Assignment',
+        ondelete='SET NULL', readonly=True,
+        domain=[('invoice', '=', Eval('invoice', -1))])
+    # Keep the individual match for integrations that handle 1:1 lines.
+    invoice_line = fields.Function(fields.Many2One('account.invoice.line',
+            'Invoice Line'), 'get_single_invoice_line')
     invoice_line_issue = fields.Function(fields.Char('Invoice Line Issue'),
             'get_invoice_line_issue')
 
@@ -691,34 +722,41 @@ class PapyrusInvoiceLine(sequence_ordered(), ModelSQL, ModelView):
         super().__register__(module_name)
 
     @classmethod
-    def create(cls, vlist):
-        lines = super().create(vlist)
-        cls.synchronize_invoice_line_sequences(lines)
-        return lines
+    def __setup__(cls):
+        super().__setup__()
+        cls._buttons['unassign'] = {
+            'invisible': ~Bool(Eval('group'))
+            | (Eval('_parent_invoice', {}).get('state') != 'draft'),
+            'depends': ['group', 'invoice'],
+            }
 
     @classmethod
-    def write(cls, *args):
-        to_update = []
-        for lines, values in zip(args[::2], args[1::2]):
-            if {'invoice_line', 'sequence'} & values.keys():
-                to_update.extend(lines)
-        super().write(*args)
-        cls.synchronize_invoice_line_sequences(to_update)
+    @ModelView.button
+    def unassign(cls, lines):
+        pool = Pool()
+        Invoice = pool.get('account.invoice')
+        Group = pool.get('papyrus.invoice.line.group')
+        invoices = {line.invoice for line in lines}
+        Invoice.lock(list(invoices))
+        if any(i.state != 'draft' or not i.document for i in invoices):
+            raise UserError(gettext('papyrus_model.msg_invalid_assignment'))
+        groups = {line.group for line in lines if line.group}
+        if groups:
+            Group.delete(list(groups))
+
+    def get_single_invoice_line(self, name):
+        if (self.group and len(self.group.papyrus_lines) == 1
+                and len(self.group.invoice_lines) == 1):
+            return self.group.invoice_lines[0].id
 
     @classmethod
-    def synchronize_invoice_line_sequences(cls, lines):
-        InvoiceLine = Pool().get('account.invoice.line')
-        writes = []
-        for line in lines:
-            invoice_line = line.invoice_line
-            if (line.sequence is None or not invoice_line
-                    or invoice_line.sequence == line.sequence):
-                continue
-            if invoice_line.invoice and invoice_line.invoice.state != 'draft':
-                continue
-            writes.extend(([invoice_line], {'sequence': line.sequence}))
-        if writes:
-            InvoiceLine.write(*writes)
+    def delete(cls, lines):
+        Group = Pool().get('papyrus.invoice.line.group')
+        groups = {line.group for line in lines if line.group}
+        super().delete(lines)
+        empty = [group for group in groups if not group.papyrus_lines]
+        if empty:
+            Group.delete(empty)
 
     @classmethod
     def build(cls, data, currency=None):
@@ -799,6 +837,14 @@ class PapyrusInvoiceLine(sequence_ordered(), ModelSQL, ModelView):
 
     def get_invoice_line_issue(self, name):
         Document = Pool().get('papyrus.document')
+        if self.group and self.group.invoice_lines:
+            if not self.group.amount_matches:
+                return gettext('papyrus_model.msg_assignment_amount',
+                    papyrus=self.group.papyrus_amount,
+                    invoice=self.group.invoice_amount)
+            if len(self.group.papyrus_lines) != 1 or len(
+                    self.group.invoice_lines) != 1:
+                return
         invoice_line = getattr(self, 'invoice_line', None)
         if not invoice_line:
             if getattr(self, 'product', None):
@@ -879,8 +925,8 @@ class PapyrusInvoiceLine(sequence_ordered(), ModelSQL, ModelView):
         return super().view_attributes() + [
             ('/tree/field[@name="amount"]',
                 'visual', If(Eval('amount_matches', False), 'success', 'danger')),
-            ('/tree/field[@name="invoice_line"]',
-                'visual', If(Bool(Eval('invoice_line')),
+            ('/tree/field[@name="group"]',
+                'visual', If(Bool(Eval('group')),
                     If(Bool(Eval('invoice_line_issue')),
                         'danger', 'success'), '')),
             ]
@@ -1093,9 +1139,14 @@ class PapyrusInvoiceLine(sequence_ordered(), ModelSQL, ModelView):
         except KeyError:
             Purchase = None
 
-        candidate_invoice_lines = InvoiceLine.search([
-                ('invoice', '=', None),
-                ])
+        domain = [('invoice', '=', None), ('papyrus_group', '=', None)]
+        if invoice:
+            domain.extend([('company', '=', invoice.company.id),
+                    ('currency', '=', invoice.currency.id),
+                    ('invoice_type', '=', invoice.type)])
+            if cls._match_invoice_line_party:
+                domain.append(('party', '=', party.id))
+        candidate_invoice_lines = InvoiceLine.search(domain)
         candidates = []
         for invoice_line in candidate_invoice_lines:
             if getattr(invoice_line, 'type', None) != 'line':
@@ -1197,7 +1248,8 @@ class PapyrusInvoiceLine(sequence_ordered(), ModelSQL, ModelView):
                 used.add(invoice_line.id)
 
         for line in lines:
-            if getattr(line, 'invoice_line', None):
+            if (getattr(line, 'group', None)
+                    or getattr(line, 'invoice_line', None)):
                 continue
             line_candidates = line.get_line_candidates([
                     invoice_line for invoice_line in candidates

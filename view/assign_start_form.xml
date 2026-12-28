@@ -1,0 +1,21 @@
+<form col="6">
+    <label name="invoice"/>
+    <field name="invoice"/>
+    <newline/>
+    <separator name="papyrus_lines" colspan="6"/>
+    <field name="papyrus_lines" colspan="6" create="0" delete="0"/>
+    <label name="purchase"/>
+    <field name="purchase"/>
+    <label name="shipment"/>
+    <field name="shipment"/>
+    <label name="product"/>
+    <field name="product"/>
+    <separator name="invoice_lines" colspan="6"/>
+    <field name="invoice_lines" colspan="6" create="0" delete="0"/>
+    <label name="papyrus_amount"/>
+    <field name="papyrus_amount"/>
+    <label name="invoice_amount"/>
+    <field name="invoice_amount"/>
+    <label name="difference"/>
+    <field name="difference"/>
+</form>

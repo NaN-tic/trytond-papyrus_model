@@ -2,6 +2,7 @@
 # copyright notices and license terms.
 from trytond.pool import Pool
 from . import agent
+from . import assignment
 from . import configuration
 from . import document
 from . import invoice
@@ -27,9 +28,13 @@ def register():
         invoice.Document,
         invoice.Invoice,
         invoice.PapyrusInvoiceLine,
+        assignment.InvoiceLine,
+        assignment.LineGroup,
+        assignment.AssignStart,
         module=module, type_='model', depends=['account_invoice'])
     Pool.register(
         invoice.InvoiceDossier,
+        assignment.Assign,
         module=module, type_='wizard', depends=['account_invoice'])
     Pool.register(
         stock.Queue,
