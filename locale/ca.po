@@ -540,6 +540,126 @@ msgstr ""
 "Discrepància del preu unitari: Papyrus %(papyrus)s vs. línia de factura "
 "%(invoice)s"
 
+msgctxt "model:ir.model.button,string:invoice_assign_lines_button"
+msgid "Assign Lines"
+msgstr "Assigna línies"
+
+msgctxt "model:ir.action,name:act_assign_lines"
+msgid "Assign Invoice Lines"
+msgstr "Assigna línies de factura"
+
+msgctxt "model:papyrus.invoice.assign.start,string:"
+msgid "Assign Invoice Lines"
+msgstr "Assigna línies de factura"
+
+msgctxt "model:papyrus.invoice.line.group,string:"
+msgid "Papyrus Invoice Line Group"
+msgstr "Agrupació de línies de factura de Papyrus"
+
+msgctxt "field:papyrus.invoice.line,group:"
+msgid "Assignment"
+msgstr "Assignació"
+
+msgctxt "field:account.invoice.line,papyrus_group:"
+msgid "Papyrus Group"
+msgstr "Agrupació de Papyrus"
+
+msgctxt "field:papyrus.invoice.line.group,invoice:"
+msgid "Invoice"
+msgstr "Factura"
+
+msgctxt "field:papyrus.invoice.line.group,papyrus_lines:"
+msgid "Papyrus Lines"
+msgstr "Línies de Papyrus"
+
+msgctxt "field:papyrus.invoice.line.group,invoice_lines:"
+msgid "Invoice Lines"
+msgstr "Línies de factura"
+
+msgctxt "field:papyrus.invoice.line.group,papyrus_amount:"
+msgid "Papyrus Amount"
+msgstr "Import de Papyrus"
+
+msgctxt "field:papyrus.invoice.line.group,invoice_amount:"
+msgid "Invoice Amount"
+msgstr "Import de factura"
+
+msgctxt "field:papyrus.invoice.line.group,amount_matches:"
+msgid "Amount Matches"
+msgstr "L'import coincideix"
+
+msgctxt "field:papyrus.invoice.assign.start,invoice:"
+msgid "Invoice"
+msgstr "Factura"
+
+msgctxt "field:papyrus.invoice.assign.start,papyrus_lines:"
+msgid "Papyrus Lines"
+msgstr "Línies de Papyrus"
+
+msgctxt "field:papyrus.invoice.assign.start,invoice_lines:"
+msgid "Invoice Lines"
+msgstr "Línies de factura"
+
+msgctxt "field:papyrus.invoice.assign.start,available:"
+msgid "Available Lines"
+msgstr "Línies disponibles"
+
+msgctxt "field:papyrus.invoice.assign.start,product:"
+msgid "Product"
+msgstr "Producte"
+
+msgctxt "field:papyrus.invoice.assign.start,purchase:"
+msgid "Purchase Number or Reference"
+msgstr "Número o referència de compra"
+
+msgctxt "field:papyrus.invoice.assign.start,shipment:"
+msgid "Shipment Number or Reference"
+msgstr "Número o referència d'albarà"
+
+msgctxt "field:papyrus.invoice.assign.start,papyrus_amount:"
+msgid "Papyrus Amount"
+msgstr "Import de Papyrus"
+
+msgctxt "field:papyrus.invoice.assign.start,invoice_amount:"
+msgid "Invoice Amount"
+msgstr "Import de factura"
+
+msgctxt "field:papyrus.invoice.assign.start,difference:"
+msgid "Difference"
+msgstr "Diferència"
+
+msgctxt "wizard_button:papyrus.invoice.assign,start,assign:"
+msgid "Assign"
+msgstr "Assigna"
+
+msgctxt "wizard_button:papyrus.invoice.assign,start,automatic:"
+msgid "Assign by Product"
+msgstr "Assigna per producte"
+
+msgctxt "model:ir.model.button,confirm:papyrus_invoice_line_unassign_button"
+msgid "Unassign all lines in the selected groups? No invoice lines will be deleted."
+msgstr "Vols desassignar totes les línies de les agrupacions seleccionades? No s'eliminarà cap línia de factura."
+
+msgctxt "model:ir.model.button,string:papyrus_invoice_line_unassign_button"
+msgid "Unassign"
+msgstr "Desassigna"
+
+msgctxt "wizard_button:papyrus.invoice.assign,start,end:"
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgctxt "model:ir.message,text:msg_invalid_assignment"
+msgid "The selected lines are no longer available for this draft invoice. Refresh the selection."
+msgstr "Les línies seleccionades ja no estan disponibles per a aquesta factura en esborrany. Actualitza la selecció."
+
+msgctxt "model:ir.message,text:msg_no_product_match"
+msgid "No matching products were found in the selected lines."
+msgstr "No hi ha productes coincidents entre les línies seleccionades."
+
+msgctxt "model:ir.message,text:msg_assignment_amount"
+msgid "Group amounts: Papyrus %(papyrus)s, invoice %(invoice)s."
+msgstr "Imports de l'agrupació: Papyrus %(papyrus)s, factura %(invoice)s."
+
 msgctxt "model:ir.model.button,string:invoice_create_lines_button"
 msgid "Create Lines"
 msgstr "Crea línies"
