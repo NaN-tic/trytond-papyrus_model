@@ -1,0 +1,8 @@
+<tree>
+    <field name="invoice"/>
+    <field name="papyrus_lines"/>
+    <field name="invoice_lines"/>
+    <field name="papyrus_amount"/>
+    <field name="invoice_amount"/>
+    <field name="amount_matches"/>
+</tree>

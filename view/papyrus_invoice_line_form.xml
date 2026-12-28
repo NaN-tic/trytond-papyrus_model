@@ -25,6 +25,8 @@
     <newline/>
     <label name="product"/>
     <field name="product"/>
+    <label name="group"/>
+    <field name="group"/>
     <label name="invoice_line"/>
     <field name="invoice_line"/>
     <label name="invoice_line_issue"/>
