@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 from decimal import Decimal
 
-from proteus import Model, Wizard
+from proteus import Model
 from trytond.modules.account.tests.tools import (
     create_chart, create_fiscalyear, get_accounts)
 from trytond.modules.account_invoice.tests.tools import (
@@ -67,9 +67,8 @@ class TestInvoiceAssignment(unittest.TestCase):
                 account=accounts['expense'], quantity=1, unit_price=Decimal('1'),
                 sequence=i, description=str(i)) for i in range(100)]
         InvoiceLine.save(targets)
-        selection = {'selected_relations': {
-                'papyrus_lines': [line.id for line in lines]}}
-        wizard = Wizard('papyrus.invoice.assign', [invoice], context=selection)
+        wizard = Line.click(lines, 'assign_lines')
+        self.assertEqual(wizard.form.invoice, invoice)
         self.assertEqual(set(wizard.form.available), set(targets))
         self.assertEqual(set(wizard.form.papyrus_lines), set(lines))
         self.assertEqual(wizard.form.papyrus_amount, Decimal('110'))
@@ -78,7 +77,7 @@ class TestInvoiceAssignment(unittest.TestCase):
         self.assertEqual(wizard.form.difference, Decimal('10'))
         wizard.execute('assign')
         self.assertEqual(wizard.state, wizard.end_state)
-        wizard = Wizard('papyrus.invoice.assign', [invoice], context=selection)
+        wizard = Line.click(lines, 'assign_lines')
         self.assertFalse(wizard.form.available)
         self.assertFalse(wizard.form.papyrus_lines)
         invoice.reload()
@@ -92,10 +91,9 @@ class TestInvoiceAssignment(unittest.TestCase):
         first.click('unassign')
         invoice.reload()
         self.assertFalse(any(l.group for l in invoice.papyrus_lines))
-        wizard = Wizard('papyrus.invoice.assign', [invoice])
+        wizard = Line.click(lines, 'assign_lines')
         self.assertEqual(set(wizard.form.available), set(targets))
-        self.assertFalse(wizard.form.papyrus_lines)
-        wizard.form.papyrus_lines.extend(Line(l.id) for l in lines)
+        self.assertEqual(set(wizard.form.papyrus_lines), set(lines))
         wizard.form.invoice_lines.extend(InvoiceLine(l.id) for l in targets)
         wizard.execute('assign')
         self.assertEqual(wizard.state, wizard.end_state)
@@ -127,8 +125,7 @@ class TestInvoiceAssignment(unittest.TestCase):
         target = InvoiceLine(invoice_type='in', party=party, product=product,
             quantity=2, unit_price=Decimal('3'))
         target.save()
-        wizard = Wizard('papyrus.invoice.assign', [invoice], context={
-                'selected_relations': {'papyrus_lines': [first.id, single.id]}})
+        wizard = Line.click([Line(first.id), single], 'assign_lines')
         self.assertEqual(list(wizard.form.available), [target])
         self.assertEqual(list(wizard.form.papyrus_lines), [single])
         self.assertEqual(wizard.form.papyrus_amount, Decimal('4'))

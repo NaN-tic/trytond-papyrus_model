@@ -19,8 +19,7 @@
                 <field name="papyrus_total_amount"/>
                 <field name="papyrus_total_amount_matches"/>
             </group>
-            <group id="papyrus_line_actions" colspan="4" col="2">
-                <button name="assign_lines"/>
+            <group id="papyrus_line_actions" colspan="4" col="1">
                 <button name="create_lines"/>
             </group>
             <field name="papyrus_lines" colspan="4"/>
