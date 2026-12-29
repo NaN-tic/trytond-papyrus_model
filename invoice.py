@@ -1260,6 +1260,18 @@ class PapyrusInvoiceLine(sequence_ordered(), ModelSQL, ModelView):
             line.invoice_line = line_candidates[0]
             used.add(line_candidates[0].id)
 
+    def get_rec_name(self, name):
+        parts = []
+        if self.product:
+            parts.append(self.product.rec_name)
+        if self.amount is not None:
+            parts.append(str(self.amount))
+        return ' — '.join(parts) or super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        return [('product.rec_name', *clause[1:])]
+
 
 class InvoiceDossier(Wizard):
     __name__ = 'invoice.dossier'
