@@ -23,15 +23,15 @@
             <field name="confirm">Unassign all lines in the selected groups? No invoice lines will be deleted.</field>
             <field name="model">papyrus.invoice.line</field>
         </record>
-        <record model="ir.model.button" id="invoice_assign_lines_button">
+        <record model="ir.model.button" id="papyrus_invoice_line_assign_button">
             <field name="name">assign_lines</field>
-            <field name="string">Assign Lines</field>
-            <field name="model">account.invoice</field>
+            <field name="string">Assign Selected Lines</field>
+            <field name="model">papyrus.invoice.line</field>
         </record>
-        <record model="ir.action.wizard" id="act_assign_lines">
+        <record model="ir.action.wizard" id="act_assign_selected_lines">
             <field name="name">Assign Invoice Lines</field>
             <field name="wiz_name">papyrus.invoice.assign</field>
-            <field name="model">account.invoice</field>
+            <field name="model">papyrus.invoice.line</field>
         </record>
         <record model="ir.ui.view" id="assign_start_form">
             <field name="model">papyrus.invoice.assign.start</field>

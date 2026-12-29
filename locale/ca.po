@@ -540,11 +540,11 @@ msgstr ""
 "Discrepància del preu unitari: Papyrus %(papyrus)s vs. línia de factura "
 "%(invoice)s"
 
-msgctxt "model:ir.model.button,string:invoice_assign_lines_button"
-msgid "Assign Lines"
-msgstr "Assigna línies"
+msgctxt "model:ir.model.button,string:papyrus_invoice_line_assign_button"
+msgid "Assign Selected Lines"
+msgstr "Assigna les línies seleccionades"
 
-msgctxt "model:ir.action,name:act_assign_lines"
+msgctxt "model:ir.action,name:act_assign_selected_lines"
 msgid "Assign Invoice Lines"
 msgstr "Assigna línies de factura"
 

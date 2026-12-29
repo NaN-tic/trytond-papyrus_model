@@ -510,21 +510,12 @@ class Invoice(metaclass=PoolMeta):
         super().__setup__()
         cls._check_modify_exclude.add('document')
         cls._buttons.update({
-                'assign_lines': {
-                    'invisible': ~Bool(Eval('papyrus_lines'))
-                    | (Eval('state') != 'draft'),
-                    },
                 'create_lines': {
                     'invisible': ~Bool(Eval('papyrus_lines'))
                     | (Eval('state') != 'draft'),
                     'depends': ['papyrus_lines', 'state'],
                     },
                 })
-
-    @classmethod
-    @ModelView.button_action('papyrus_model.act_assign_lines')
-    def assign_lines(cls, invoices):
-        pass
 
     def create_invoice_lines_from_papyrus_lines(self):
         pool = Pool()
@@ -717,11 +708,20 @@ class PapyrusInvoiceLine(sequence_ordered(), ModelSQL, ModelView):
     @classmethod
     def __setup__(cls):
         super().__setup__()
+        cls._buttons['assign_lines'] = {
+            'invisible': Eval('_parent_invoice', {}).get('state') != 'draft',
+            'depends': ['invoice'],
+            }
         cls._buttons['unassign'] = {
             'invisible': ~Bool(Eval('group'))
             | (Eval('_parent_invoice', {}).get('state') != 'draft'),
             'depends': ['group', 'invoice'],
             }
+
+    @classmethod
+    @ModelView.button_action('papyrus_model.act_assign_selected_lines')
+    def assign_lines(cls, lines):
+        pass
 
     @classmethod
     @ModelView.button
