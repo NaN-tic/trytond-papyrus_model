@@ -1033,3 +1033,15 @@ class PapyrusPurchaseLine(sequence_ordered(), ModelSQL, ModelView):
 
         tools.find_product_by_normalized_code(cls, party, lines,
             'purchase.product_supplier', 'purchase.party')
+
+    def get_rec_name(self, name):
+        parts = []
+        if self.product:
+            parts.append(self.product.rec_name)
+        if self.amount is not None:
+            parts.append(str(self.amount))
+        return ' — '.join(parts) or super().get_rec_name(name)
+
+    @classmethod
+    def search_rec_name(cls, name, clause):
+        return [('product.rec_name', *clause[1:])]
