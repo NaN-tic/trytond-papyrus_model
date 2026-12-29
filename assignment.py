@@ -184,13 +184,11 @@ class Assign(Wizard):
 
     def default_start(self, fields):
         Start = Pool().get('papyrus.invoice.assign.start')
-        selected = Transaction().context.get('selected_relations', {})
-        ids = set(selected.get('papyrus_lines', []))
-        lines = [line for line in self.record.papyrus_lines
-            if line.id in ids and not line.group] if ids else []
-        start = Start(invoice=self.record, papyrus_lines=lines, invoice_lines=[])
+        invoice = self.get_invoice()
+        lines = [line for line in self.records if not line.group]
+        start = Start(invoice=invoice, papyrus_lines=lines, invoice_lines=[])
         start.on_change_papyrus_lines()
-        return {'invoice': self.record.id,
+        return {'invoice': invoice.id,
             'papyrus_lines': [line.id for line in lines],
             'available': start.on_change_with_available(),
             'invoice_lines': [], 'product': None, 'purchase': None,
@@ -198,11 +196,14 @@ class Assign(Wizard):
             'invoice_amount': start.invoice_amount,
             'difference': start.difference}
 
-    def check_invoice(self):
-        if (self.model.__name__ != 'account.invoice'
-                or self.record.state != 'draft' or not self.record.document):
+    def get_invoice(self):
+        invoices = {line.invoice for line in self.records}
+        if len(invoices) != 1:
             raise UserError(gettext('papyrus_model.msg_invalid_assignment'))
-        self.record.lock()
+        invoice, = invoices
+        if invoice.state != 'draft' or not invoice.document:
+            raise UserError(gettext('papyrus_model.msg_invalid_assignment'))
+        return invoice
 
     def transition_automatic(self):
         return self.transition_assign(by_product=True)
@@ -211,13 +212,14 @@ class Assign(Wizard):
         pool = Pool()
         Group = pool.get('papyrus.invoice.line.group')
         InvoiceLine = pool.get('account.invoice.line')
-        self.check_invoice()
+        invoice = self.get_invoice()
+        invoice.lock()
         lines = self.start.papyrus_lines
         targets = self.start.invoice_lines
         InvoiceLine.lock(targets)
         available = set(self.start.on_change_with_available())
-        if (self.start.invoice != self.record or not lines or not targets
-                or any(l.invoice != self.record or l.group for l in lines)
+        if (self.start.invoice != invoice or not lines or not targets
+                or any(l.invoice != invoice or l.group for l in lines)
                 or any(l.id not in available for l in targets)):
             raise UserError(gettext('papyrus_model.msg_invalid_assignment'))
         papyrus = defaultdict(list)
@@ -227,7 +229,7 @@ class Assign(Wizard):
                 papyrus[line.product if by_product else None].append(line.id)
         for line in targets:
             invoices[line.product if by_product else None].append(line.id)
-        values = [{'invoice': self.record.id,
+        values = [{'invoice': invoice.id,
                 'papyrus_lines': [('add', ids)],
                 'invoice_lines': [('add', invoices[key])]}
             for key, ids in papyrus.items() if key in invoices]

@@ -13,6 +13,7 @@
     <field name="taxes" optional="1"/>
     <field name="product" optional="0"/>
     <field name="group"/>
+    <button name="assign_lines" multiple="1"/>
     <button name="unassign"/>
     <field name="invoice_line" optional="1"/>
     <field name="invoice_line_issue" tree_invisible="1"/>
