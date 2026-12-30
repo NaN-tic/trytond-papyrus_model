@@ -722,3 +722,158 @@ msgstr "Configuración de Papyrus"
 msgctxt "model:ir.ui.menu,name:menu_configuration"
 msgid "Configuration"
 msgstr "Configuración"
+
+msgctxt "field:account.invoice.line,papyrus_group:"
+msgid "Papyrus Group"
+msgstr "Grupo de Papyrus"
+
+msgctxt "field:papyrus.invoice.assign.start,available:"
+msgid "Available Lines"
+msgstr "Líneas disponibles"
+
+msgctxt "field:papyrus.invoice.assign.start,difference:"
+msgid "Difference"
+msgstr "Diferencia"
+
+msgctxt "field:papyrus.invoice.assign.start,invoice:"
+msgid "Invoice"
+msgstr "Factura"
+
+msgctxt "field:papyrus.invoice.assign.start,invoice_amount:"
+msgid "Invoice Amount"
+msgstr "Importe de la factura"
+
+msgctxt "field:papyrus.invoice.assign.start,invoice_lines:"
+msgid "Invoice Lines"
+msgstr "Líneas de factura"
+
+msgctxt "field:papyrus.invoice.assign.start,papyrus_amount:"
+msgid "Papyrus Amount"
+msgstr "Importe de Papyrus"
+
+msgctxt "field:papyrus.invoice.assign.start,papyrus_lines:"
+msgid "Papyrus Lines"
+msgstr "Líneas de Papyrus"
+
+msgctxt "field:papyrus.invoice.assign.start,product:"
+msgid "Product"
+msgstr "Producto"
+
+msgctxt "field:papyrus.invoice.assign.start,purchase:"
+msgid "Purchase Number or Reference"
+msgstr "Número o referencia de compra"
+
+msgctxt "field:papyrus.invoice.assign.start,shipment:"
+msgid "Shipment Number or Reference"
+msgstr "Número o referencia del albarán"
+
+msgctxt "field:papyrus.invoice.line,group:"
+msgid "Assignment"
+msgstr "Asignación"
+
+msgctxt "field:papyrus.invoice.line.group,amount_matches:"
+msgid "Amount Matches"
+msgstr "El importe coincide"
+
+msgctxt "field:papyrus.invoice.line.group,invoice:"
+msgid "Invoice"
+msgstr "Factura"
+
+msgctxt "field:papyrus.invoice.line.group,invoice_amount:"
+msgid "Invoice Amount"
+msgstr "Importe de la factura"
+
+msgctxt "field:papyrus.invoice.line.group,invoice_lines:"
+msgid "Invoice Lines"
+msgstr "Líneas de factura"
+
+msgctxt "field:papyrus.invoice.line.group,papyrus_amount:"
+msgid "Papyrus Amount"
+msgstr "Importe de Papyrus"
+
+msgctxt "field:papyrus.invoice.line.group,papyrus_lines:"
+msgid "Papyrus Lines"
+msgstr "Líneas de Papyrus"
+
+msgctxt "field:papyrus.sale.line,delivery_date:"
+msgid "Delivery Date"
+msgstr "Fecha de entrega"
+
+msgctxt "field:papyrus.sale.line,manufacturer_code:"
+msgid "Manufacturer Code"
+msgstr "Código del fabricante"
+
+msgctxt "model:ir.action,name:act_assign_selected_lines"
+msgid "Assign Invoice Lines"
+msgstr "Asignar las líneas de factura"
+
+msgctxt "model:ir.message,text:msg_assignment_amount"
+msgid "Group amounts: Papyrus %(papyrus)s, invoice %(invoice)s."
+msgstr "Cantidades de grupo: Papyrus %(papyrus)s, factura %(invoice)s."
+
+msgctxt ""
+"model:ir.message,text:msg_cannot_create_lines_with_unmatched_products"
+msgid ""
+"Document \"%(document)s\" still has %(total)s lines without product. Match "
+"or fill products in the related record (Invoice/Sale/Shipment, Papyrus Lines"
+" tab) before creating final lines."
+msgstr ""
+"El documento \"%(document)s\" todavía tiene %(total)s líneas sin producto. "
+"Relacione o complete los productos en el registro relacionado "
+"(factura/venta/albarán, pestaña Líneas Papyrus) antes de crear las líneas "
+"finales."
+
+msgctxt "model:ir.message,text:msg_invalid_assignment"
+msgid ""
+"The selected lines are no longer available for this draft invoice. Refresh "
+"the selection."
+msgstr ""
+"Las líneas seleccionadas ya no están disponibles para este proyecto de "
+"factura."
+
+msgctxt "model:ir.message,text:msg_no_product_match"
+msgid "No matching products were found in the selected lines."
+msgstr "No se encontraron productos en las líneas seleccionadas."
+
+msgctxt "model:ir.model.button,confirm:papyrus_invoice_line_unassign_button"
+msgid ""
+"Unassign all lines in the selected groups? No invoice lines will be deleted."
+msgstr ""
+"¿Desea desasignar todas las líneas de los grupos seleccionados? No se "
+"eliminará ninguna línea de factura."
+
+msgctxt "model:ir.model.button,string:papyrus_invoice_line_assign_button"
+msgid "Assign Selected Lines"
+msgstr "Asignar las líneas seleccionadas"
+
+msgctxt "model:ir.model.button,string:papyrus_invoice_line_unassign_button"
+msgid "Unassign"
+msgstr "Desasignar"
+
+msgctxt "model:papyrus.invoice.assign.start,string:"
+msgid "Papyrus Invoice Assign Start"
+msgstr "Inicio de la asignación de facturas de Papyrus"
+
+msgctxt "model:papyrus.invoice.line.group,string:"
+msgid "Papyrus Invoice Line Group"
+msgstr "Grupo de líneas de factura de Papyrus"
+
+msgctxt "model:sale.sale-previous.sale,string:"
+msgid "Sale - Previous Sale"
+msgstr "Venta - Venta anterior"
+
+msgctxt "view:party.party:"
+msgid "Papyrus"
+msgstr "Papyrus"
+
+msgctxt "wizard_button:papyrus.invoice.assign,start,assign:"
+msgid "Assign"
+msgstr "Asignar"
+
+msgctxt "wizard_button:papyrus.invoice.assign,start,automatic:"
+msgid "Assign by Product"
+msgstr "Asignar por producto"
+
+msgctxt "wizard_button:papyrus.invoice.assign,start,end:"
+msgid "Cancel"
+msgstr "Cancelar"
